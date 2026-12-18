@@ -1,5 +1,5 @@
 # Copie para .github/workflows/ do repo que vai usar o auto-merge.
-# Troque <dono> pelo usuario/organizacao onde o repo github-auto-merge foi publicado.
+# Para fixar uma versao, troque @main por um SHA de commit deste repo.
 name: Auto-merge
 
 on:
@@ -12,6 +12,6 @@ permissions:
 
 jobs:
   auto-merge:
-    uses: <dono>/github-auto-merge/.github/workflows/auto-merge.yml@main
+    uses: rafawzc/github-auto-merge/.github/workflows/auto-merge.yml@main
     with:
       metodo: squash
