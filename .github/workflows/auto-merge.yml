@@ -1,0 +1,35 @@
+# Workflow reutilizavel: liga o auto-merge em PRs que nao sao rascunho nem vem de fork.
+# O merge so acontece quando os checks exigidos pela protecao da branch passam.
+# Chamado por outros repos via `uses: <dono>/github-auto-merge/.github/workflows/auto-merge.yml@main`.
+name: Auto-merge (reutilizavel)
+
+on:
+  workflow_call:
+    inputs:
+      metodo:
+        description: "Metodo de merge: squash, merge ou rebase"
+        type: string
+        default: squash
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  habilitar:
+    name: Habilitar auto-merge
+    if: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validar metodo
+        env:
+          METODO: ${{ inputs.metodo }}
+        run: |
+          case "$METODO" in squash|merge|rebase) ;; *) echo "metodo invalido: $METODO" >&2; exit 1;; esac
+      - name: gh pr merge --auto
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          METODO: ${{ inputs.metodo }}
+        run: gh pr merge --auto "--$METODO" "$PR_URL"
